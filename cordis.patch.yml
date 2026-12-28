@@ -1,0 +1,6 @@
+- insert:
+    - id: alert-trigger
+      name: '@dradai/dsh-alert-trigger'
+      config:
+        path: /alert-trigger/prompt
+        token: ''

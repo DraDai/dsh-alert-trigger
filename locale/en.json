@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Alert trigger",
+    "description": "Exposes an HTTP endpoint that injects a user message into a target DSH session to start an agent run, so external systems such as alert hooks can trigger it without a manual mention in chat."
+  }
+}

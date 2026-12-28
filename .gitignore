@@ -1,0 +1,8 @@
+node_modules/
+*.log
+.env
+relay/relay.env
+relay/*.local.env
+package.json.bak.*
+coverage/
+.DS_Store

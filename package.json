@@ -1,0 +1,45 @@
+{
+  "name": "@dradai/dsh-alert-trigger",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Expose a loopback HTTP endpoint that injects a user message into a DSH session to start an agent run.",
+  "license": "MIT",
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "alert",
+    "webhook"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md",
+    "README.zh.md"
+  ],
+  "engines": {
+    "dsh": "^0.3.0-rc.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/DraDai/dsh-alert-trigger.git"
+  },
+  "homepage": "https://github.com/DraDai/dsh-alert-trigger#readme",
+  "bugs": {
+    "url": "https://github.com/DraDai/dsh-alert-trigger/issues"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}
