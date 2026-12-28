@@ -1,8 +1,8 @@
 {
   "name": "@dradai/dsh-alert-trigger",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
-  "description": "Expose a loopback HTTP endpoint that injects a user message into a DSH session to start an agent run.",
+  "description": "Expose a loopback HTTP endpoint that injects a user message into a DSH session, with a settings panel to choose the target session and send a test message.",
   "license": "MIT",
   "keywords": [
     "dsh-plugin",
@@ -15,11 +15,13 @@
   },
   "exports": {
     ".": "./index.js",
+    "./client": "./client.js",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
   "files": [
     "index.js",
+    "client.js",
     "cordis.patch.yml",
     "locale/*.json",
     "icon.svg",
@@ -27,7 +29,7 @@
     "README.zh.md"
   ],
   "engines": {
-    "dsh": "^0.3.0-rc.1"
+    "dsh": "^0.3.0-rc.2"
   },
   "repository": {
     "type": "git",
@@ -40,6 +42,16 @@
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-locale",
+        "@deepseek-ai/dsh-client-ui-settings",
+        "@deepseek-ai/dsh-client-ui-slots",
+        "@deepseek-ai/dsh-client-ui-session"
+      ]
     }
   }
 }

@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "告警触发",
-    "description": "提供一个 HTTP 端点，把一条消息注入指定 DSH 会话以触发 agent 运行。供 alert_hook 等外部系统调用，免去在群聊里手动 @ 机器人。"
+    "description": "提供一个回环 HTTP 端点，把用户消息注入指定 DSH 会话以触发 agent 运行；可在设置 →「告警触发」中选择目标会话并手动发送测试消息。"
   }
 }

@@ -2,15 +2,15 @@
 
 English | [中文](README.zh.md)
 
-A DSH plugin that exposes a loopback HTTP endpoint for injecting a user message into a DSH session and starting an agent run. External systems such as alert hooks can use it to trigger an investigation without a manual mention in chat.
+A DSH plugin that exposes a loopback HTTP endpoint for injecting a user message into a DSH session and starting an agent run. External systems such as alert hooks can use it to trigger an investigation without a manual mention in chat. It also adds a Settings panel for choosing the target session and sending a test message.
 
-[![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.1%2B-4d6bfe?style=flat-square)](https://github.com/deepseek-ai/deepseek-harness)
+[![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.2%2B-4d6bfe?style=flat-square)](https://github.com/deepseek-ai/deepseek-harness)
 
 ## Compatibility
 
 | Item | Value |
 |---|---|
-| DSH (`engines.dsh`) | `^0.3.0-rc.1` |
+| DSH (`engines.dsh`) | `^0.3.0-rc.2` |
 | Verified DSH | `0.3.0-rc.2` |
 | Node.js | 24 |
 
@@ -28,7 +28,15 @@ From a local checkout, or through **Plugins → Add plugin** with this directory
 dsh plugin --profile web add /path/to/dsh-alert-trigger
 ```
 
-This is a host-only plugin. After changing `index.js`, restart DSH Web to load the new code.
+After installing or changing the plugin code, restart DSH Web (or re-apply the plugin through Plugin Manager) to load the new Host code.
+
+## Settings panel
+
+Open **Settings → Alert trigger** in DSH Web.
+
+- **Target session**: a dropdown listing DSH sessions (`displayTitle` plus a short id). Selecting a session saves it immediately and shows the full session ID with a Copy button. The selection is stored in `$DSH_HOME/alert-trigger.json` (default `~/.dsh/alert-trigger.json`).
+- While a target session is saved, `POST /alert-trigger/prompt` forwards to it and overrides any `sessionId` in the request. Select **Not set** to clear the target and fall back to the request's `sessionId`.
+- **Send a test message**: injects a user message into the saved target session in `queue` mode through `POST /alert-trigger/send`.
 
 ## Endpoint
 
@@ -51,13 +59,22 @@ Success response: `{"accepted":true,"sessionId":"...","requestId":"...","mode":"
 
 | Field | Required | Description |
 |---|---|---|
-| `sessionId` | yes | Target DSH session ID. |
+| `sessionId` | Only when no target is saved | Target DSH session ID; a saved target session overrides this field. |
 | `text` | yes | User message text to inject. |
 | `mode` | no | `queue` (default) starts a new turn; `steer` inserts a message into a running turn. |
 | `requestId` | no | Idempotency identifier; generated when omitted. |
 | `clientTimeZone` | no | IANA time zone, for example `Asia/Shanghai`. |
 
 Status codes: `200` accepted, `400` missing or invalid parameters, `401` token mismatch, `403` non-loopback source, `502` prompt failed (for example `session/not-found`).
+
+## HTTP routes
+
+| Method | Path | Access | Purpose |
+|---|---|---|---|
+| `POST` | `/alert-trigger/prompt` | loopback (+ optional token) | Inject a user message; uses the saved target session when set, otherwise `sessionId` from the request. |
+| `GET` | `/alert-trigger/settings` | owner peer | Return `{ ok, targetSessionId }`. |
+| `POST` | `/alert-trigger/settings` | owner peer, JSON | Save `{ targetSessionId }`; an empty string clears the target. |
+| `POST` | `/alert-trigger/send` | owner peer, JSON | Manual send from the settings panel: `{ text, sessionId?, mode? }`. |
 
 ## Configuration
 
@@ -66,10 +83,13 @@ The plugin's `cordis.patch.yml` row accepts:
 - `path`: endpoint path, default `/alert-trigger/prompt`.
 - `token`: optional shared token. When set, requests must send `Authorization: Bearer <token>` or `?token=<token>`.
 
+The selected target session is stored in `$DSH_HOME/alert-trigger.json` (default `~/.dsh/alert-trigger.json`).
+
 ## Security
 
-- The endpoint accepts loopback sources only. Do not expose it to a public network.
-- The endpoint does not authorize the target session: a caller may name any `sessionId`. Treat alert-triggered messages as messages from the user and use it for read-only investigation; require human confirmation for write actions.
+- `/alert-trigger/prompt` accepts loopback sources only. Do not expose it to a public network.
+- `/alert-trigger/settings` and `/alert-trigger/send` require an owner peer.
+- The endpoint does not authorize the target session: a caller may name any `sessionId`, and a saved target session overrides the request. Treat alert-triggered messages as messages from the user and use it for read-only investigation; require human confirmation for write actions.
 - Prefer setting the shared token when another local process can send requests to the port.
 
 ## Relay
@@ -84,12 +104,13 @@ The plugin's `cordis.patch.yml` row accepts:
 
 ## Requirements and limitations
 
-- Host-only plugin: it has no browser bundle.
+- Changing `index.js` requires restarting DSH Web to load the new Host code.
 - The injected message runs as a user message; do not use it to bypass confirmation for writes.
+- The Settings panel lists sessions from the current DSH profile; if a saved target is not in the current list, the panel still shows it so it can be changed or cleared.
 
 ## Development
 
-No build step and no npm runtime dependencies. Files: `index.js` (endpoint implementation), `cordis.patch.yml` (row and default config), `locale/` (plugin metadata), `icon.svg`, `relay/relay.mjs`, `relay/relay.env.example`.
+No build step and no npm runtime dependencies. Files: `index.js` (Host routes and state), `client.js` (Settings section UI), `cordis.patch.yml` (row and default config), `locale/` (plugin metadata), `icon.svg`, `relay/relay.mjs`, `relay/relay.env.example`.
 
 Verification probe without a real session:
 

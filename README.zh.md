@@ -2,15 +2,15 @@
 
 [English](README.md) | 中文
 
-一个 DSH 插件：提供回环地址上的 HTTP 端点，把一条用户消息注入指定 DSH 会话并启动一轮 agent 运行。供告警钩子等外部系统使用，无需在群聊里手动 @ 机器人即可触发排查。
+一个 DSH 插件：提供回环地址上的 HTTP 端点，把一条用户消息注入指定 DSH 会话并启动一轮 agent 运行。供告警钩子等外部系统使用，无需在群聊里手动 @ 机器人即可触发排查。插件同时在设置页提供「告警触发」面板，用于选择目标会话和手动发送测试消息。
 
-[![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.1%2B-4d6bfe?style=flat-square)](https://github.com/deepseek-ai/deepseek-harness)
+[![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.2%2B-4d6bfe?style=flat-square)](https://github.com/deepseek-ai/deepseek-harness)
 
 ## 兼容性
 
 | 项目 | 值 |
 |---|---|
-| DSH（`engines.dsh`） | `^0.3.0-rc.1` |
+| DSH（`engines.dsh`） | `^0.3.0-rc.2` |
 | 已验证 DSH | `0.3.0-rc.2` |
 | Node.js | 24 |
 
@@ -28,7 +28,15 @@ dsh plugin --profile web add github:DraDai/dsh-alert-trigger
 dsh plugin --profile web add /path/to/dsh-alert-trigger
 ```
 
-这是纯 Host 侧插件。修改 `index.js` 后需要重启 DSH Web 才能加载新代码。
+安装或修改插件代码后，需要重启 DSH Web（或通过插件管理器重新应用插件）以加载新的 Host 代码。
+
+## 设置面板
+
+在 DSH Web 打开 **设置 →「告警触发」**。
+
+- **转发目标会话**：下拉框列出当前 DSH 的会话（`displayTitle` 加短 id）。选中后立即保存，并显示完整会话 ID 与复制按钮；选择保存在 `$DSH_HOME/alert-trigger.json`（默认 `~/.dsh/alert-trigger.json`）。
+- 保存目标会话后，`POST /alert-trigger/prompt` 会转发到所选会话并覆盖请求里的 `sessionId`。选择「不指定」可清除目标，回退到使用请求里的 `sessionId`。
+- **手动发送测试消息**：通过 `POST /alert-trigger/send` 以 `queue` 模式向当前目标会话注入一条用户消息。
 
 ## 端点
 
@@ -51,13 +59,22 @@ curl -X POST http://127.0.0.1:8080/alert-trigger/prompt \
 
 | 字段 | 必填 | 说明 |
 |---|---|---|
-| `sessionId` | 是 | 目标 DSH 会话 ID。 |
+| `sessionId` | 仅未保存目标会话时必填 | 目标 DSH 会话 ID；已保存的目标会话会覆盖该字段。 |
 | `text` | 是 | 要注入的用户消息正文。 |
 | `mode` | 否 | `queue`（默认）排队开新一轮；`steer` 在运行中的任务里插话。 |
 | `requestId` | 否 | 幂等标识，省略时自动生成。 |
 | `clientTimeZone` | 否 | IANA 时区，例如 `Asia/Shanghai`。 |
 
 返回码：`200` 已接受，`400` 参数缺失或无效，`401` token 不符，`403` 非回环来源，`502` 注入失败（例如 `session/not-found`）。
+
+## HTTP 路由
+
+| 方法 | 路径 | 访问 | 用途 |
+|---|---|---|---|
+| `POST` | `/alert-trigger/prompt` | 回环（+ 可选 token） | 注入用户消息；已保存目标会话时优先使用它，否则使用请求里的 `sessionId`。 |
+| `GET` | `/alert-trigger/settings` | owner Peer | 返回 `{ ok, targetSessionId }`。 |
+| `POST` | `/alert-trigger/settings` | owner Peer，JSON | 保存 `{ targetSessionId }`；空字符串清除目标。 |
+| `POST` | `/alert-trigger/send` | owner Peer，JSON | 设置面板手动发送：`{ text, sessionId?, mode? }`。 |
 
 ## 配置
 
@@ -66,11 +83,14 @@ curl -X POST http://127.0.0.1:8080/alert-trigger/prompt \
 - `path`：端点路径，默认 `/alert-trigger/prompt`。
 - `token`：可选共享令牌。设置后请求必须携带 `Authorization: Bearer <token>` 或 `?token=<token>`。
 
+选中的目标会话保存在 `$DSH_HOME/alert-trigger.json`（默认 `~/.dsh/alert-trigger.json`）。
+
 ## 安全
 
-- 端点只接受回环来源，不要暴露到公网。
-- 端点不校验目标会话归属：调用方可以指定任意 `sessionId`。注入的消息等价于本人发送的用户消息；只用它触发只读排查，需要写操作时仍应回到人确认。
-- 本机其他进程也能访问该端口，建议设置共享令牌。
+- `/alert-trigger/prompt` 只接受回环来源，不要暴露到公网。
+- `/alert-trigger/settings` 与 `/alert-trigger/send` 要求 owner Peer。
+- 端点不校验目标会话归属：调用方可以指定任意 `sessionId`，已保存的目标会话会覆盖请求。注入的消息等价于本人发送的用户消息；只用它触发只读排查，需要写操作时仍应回到人确认。
+- 本机其他进程也能访问注入端口，建议设置共享令牌。
 
 ## 转发器
 
@@ -84,12 +104,13 @@ curl -X POST http://127.0.0.1:8080/alert-trigger/prompt \
 
 ## 要求与限制
 
-- 纯 Host 侧插件，没有浏览器端产物。
+- 修改 `index.js` 后需要重启 DSH Web 才能加载新的 Host 代码。
 - 注入的消息以用户消息身份运行；不要用它绕过写操作的确认。
+- 设置面板列出当前 DSH profile 的会话；若已保存的目标不在当前列表中，面板仍会显示它，便于修改或清除。
 
 ## 开发
 
-无需构建步骤，也没有运行时 npm 依赖。文件：`index.js`（端点实现）、`cordis.patch.yml`（插件行与默认配置）、`locale/`（插件元数据）、`icon.svg`、`relay/relay.mjs`、`relay/relay.env.example`。
+无需构建步骤，也没有运行时 npm 依赖。文件：`index.js`（Host 路由与状态）、`client.js`（设置页 UI）、`cordis.patch.yml`（插件行与默认配置）、`locale/`（插件元数据）、`icon.svg`、`relay/relay.mjs`、`relay/relay.env.example`。
 
 不指定真实会话的探测方式：
 
