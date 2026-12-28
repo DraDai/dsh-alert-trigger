@@ -4,14 +4,14 @@ English | [中文](README.zh.md)
 
 A DSH plugin that exposes a loopback HTTP endpoint for injecting a user message into a DSH session and starting an agent run. External systems such as alert hooks can use it to trigger an investigation without a manual mention in chat. It also adds a Settings panel for choosing a workspace and target session (or creating a new session) and sending a test message.
 
-[![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.2%2B-4d6bfe?style=flat-square)](https://github.com/deepseek-ai/deepseek-harness)
+[![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.2%20%7C%200.4.0--rc.1-4d6bfe?style=flat-square)](https://github.com/deepseek-ai/deepseek-harness)
 
 ## Compatibility
 
 | Item | Value |
 |---|---|
-| DSH (`engines.dsh`) | `^0.3.0-rc.2` |
-| Verified DSH | `0.3.0-rc.2` |
+| DSH (`engines.dsh`) | `^0.3.0-rc.2 \|\| ^0.4.0-rc.1` |
+| Verified DSH | `0.3.0-rc.2`, `0.3.0-rc.5`, `0.4.0-rc.1` |
 | Node.js | 24 |
 
 ## Installation
