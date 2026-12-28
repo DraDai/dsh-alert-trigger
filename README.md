@@ -34,7 +34,7 @@ After installing or changing the plugin code, restart DSH Web (or re-apply the p
 
 Open **Settings → Alert trigger** in DSH Web.
 
-- **Target session**: choose a workspace first, then a session from that workspace (`displayTitle` plus a short id). Selecting a session saves it immediately and shows the full session ID with a Copy button. Choose **New session** to create a session in the selected workspace and save it as the target. The selection is stored in `$DSH_HOME/alert-trigger.json` (default `~/.dsh/alert-trigger.json`).
+- **Target session**: open the two-level selector, choose a workspace in the left column, then a session in the right column (`displayTitle` plus a short id). Selecting a session saves it immediately and shows the full session ID with a Copy button. Choose **New session** in the right column to create a session in the selected workspace and save it as the target. The selection is stored in `$DSH_HOME/alert-trigger.json` (default `~/.dsh/alert-trigger.json`).
 - While a target session is saved, `POST /alert-trigger/prompt` forwards to it and overrides any `sessionId` in the request. Select **Not set** in the workspace selector to clear the target and fall back to the request's `sessionId`.
 - **Send a test message**: injects a user message into the saved target session in `queue` mode through `POST /alert-trigger/send`.
 

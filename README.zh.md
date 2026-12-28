@@ -34,7 +34,7 @@ dsh plugin --profile web add /path/to/dsh-alert-trigger
 
 在 DSH Web 打开 **设置 →「告警触发」**。
 
-- **转发目标会话**：先选择工作区，再选择该工作区下的会话（`displayTitle` 加短 id）。选中后立即保存，并显示完整会话 ID 与复制按钮；选择保存到 `$DSH_HOME/alert-trigger.json`（默认 `~/.dsh/alert-trigger.json`）。在会话下拉框选择「新建会话」会在所选工作区创建会话并保存为目标。
+- **转发目标会话**：打开两级选择器，在左栏选择工作区，再在右栏选择该工作区下的会话（`displayTitle` 加短 id）。选中后立即保存，并显示完整会话 ID 与复制按钮；选择保存到 `$DSH_HOME/alert-trigger.json`（默认 `~/.dsh/alert-trigger.json`）。在右栏选择「新建会话」会在所选工作区创建会话并保存为目标。
 - 保存目标会话后，`POST /alert-trigger/prompt` 会转发到所选会话并覆盖请求里的 `sessionId`。在工作区下拉框选择「不指定」可清除目标，回退到使用请求里的 `sessionId`。
 - **手动发送测试消息**：通过 `POST /alert-trigger/send` 以 `queue` 模式向当前目标会话注入一条用户消息。
 

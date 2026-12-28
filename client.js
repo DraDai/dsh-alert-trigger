@@ -8,25 +8,22 @@ window.__ModuleLoader__.load({
     const NS = 'dsh-alert-trigger'
     const SETTINGS_PATH = '/alert-trigger/settings'
     const SEND_PATH = '/alert-trigger/send'
-    const NEW_SESSION_OPTION = '__new__'
-    const SAVED_TARGET_OPTION = '__saved__'
 
     const dictionaries = {
       zh: {
         navLabel: '告警触发',
         targetTitle: '转发目标会话',
-        targetDescription: '先选择工作区，再选择会话。设置后，外部发送到 /alert-trigger/prompt 的告警会转发到所选会话，并覆盖请求里的 sessionId；未选择目标时仍使用请求里的 sessionId。',
+        targetDescription: '通过两级选择器先选择工作区，再选择会话；也可直接新建会话。设置后，外部发送到 /alert-trigger/prompt 的告警会转发到所选会话，并覆盖请求里的 sessionId；未选择目标时仍使用请求里的 sessionId。',
+        targetLabel: '目标会话',
+        targetPlaceholder: '选择工作区和会话',
         workspaceLabel: '工作区',
         sessionLabel: '会话',
         noTarget: '不指定（使用请求里的 sessionId）',
-        selectSession: '请选择会话',
         newSession: '新建会话',
         savedMissing: '已保存的目标（不在当前列表）',
-        noSessions: '暂无会话',
-        noSessionsInWorkspace: '该工作区暂无会话，选择「新建会话」即可创建。',
+        noSessionsInWorkspace: '该工作区暂无会话，可选择「新建会话」。',
         noWorkspaces: '暂无可用工作区',
         savedWorkspaceUnavailable: '已保存的目标会话不在可用工作区中，请重新选择工作区或清除目标。',
-        workspacePendingHint: '已选择其他工作区，选择会话后将替换当前目标。',
         loading: '加载中…',
         loadingWorkspaces: '加载工作区…',
         saving: '保存中…',
@@ -53,18 +50,17 @@ window.__ModuleLoader__.load({
       en: {
         navLabel: 'Alert trigger',
         targetTitle: 'Forwarding target session',
-        targetDescription: 'Choose a workspace first, then a session. When set, alerts posted to /alert-trigger/prompt are forwarded to the selected session, overriding any sessionId in the request. Clear the selection to use the request sessionId again.',
+        targetDescription: 'Use the two-level picker to choose a workspace first, then a session, or create a new session. When set, alerts posted to /alert-trigger/prompt are forwarded to the selected session, overriding any sessionId in the request. Clear the selection to use the request sessionId again.',
+        targetLabel: 'Target session',
+        targetPlaceholder: 'Choose a workspace and session',
         workspaceLabel: 'Workspace',
         sessionLabel: 'Session',
         noTarget: 'Not set (use sessionId from the request)',
-        selectSession: 'Select a session',
         newSession: 'New session',
         savedMissing: 'Saved target (not in the current list)',
-        noSessions: 'No sessions',
-        noSessionsInWorkspace: 'This workspace has no sessions yet. Choose "New session" to create one.',
+        noSessionsInWorkspace: 'This workspace has no sessions yet. Choose "New session".',
         noWorkspaces: 'No workspaces available',
         savedWorkspaceUnavailable: 'The saved target session is not in an available workspace. Choose a workspace again or clear the target.',
-        workspacePendingHint: 'Another workspace is selected; choosing a session will replace the current target.',
         loading: 'Loading…',
         loadingWorkspaces: 'Loading workspaces…',
         saving: 'Saving…',
@@ -97,11 +93,28 @@ window.__ModuleLoader__.load({
       '.dsh-alert-trigger-desc { margin: 0; color: var(--dsw-alias-label-tertiary); }',
       '.dsh-alert-trigger-field { display: flex; flex-direction: column; gap: 6px; }',
       '.dsh-alert-trigger-fieldLabel { font-size: 13px; color: var(--dsw-alias-label-secondary); }',
-      '.dsh-alert-trigger-select, .dsh-alert-trigger-textarea { box-sizing: border-box; width: 100%; color: var(--dsw-alias-label-primary); font: inherit; font-size: 13px; line-height: 20px; border: 0.5px solid var(--dsw-alias-border-l3); border-radius: var(--dsw-radius-md); background: var(--dsw-alias-bg-base, transparent); padding: 7px 10px; }',
-      '.dsh-alert-trigger-select { height: 36px; padding: 0 10px; }',
-      '.dsh-alert-trigger-select:focus-visible, .dsh-alert-trigger-textarea:focus-visible { outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)); outline-offset: 1px; }',
-      '.dsh-alert-trigger-textarea { resize: vertical; min-height: 88px; }',
-      '.dsh-alert-trigger-select:disabled { opacity: 0.5; cursor: not-allowed; }',
+      '.dsh-alert-trigger-textarea { box-sizing: border-box; width: 100%; color: var(--dsw-alias-label-primary); font: inherit; font-size: 13px; line-height: 20px; border: 0.5px solid var(--dsw-alias-border-l3); border-radius: var(--dsw-radius-md); background: var(--dsw-alias-bg-base, transparent); padding: 7px 10px; resize: vertical; min-height: 88px; }',
+      '.dsh-alert-trigger-cascader { position: relative; }',
+      '.dsh-alert-trigger-cascaderTrigger { box-sizing: border-box; width: 100%; height: 36px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 10px; border: 0.5px solid var(--dsw-alias-border-l3); border-radius: var(--dsw-radius-md); background: var(--dsw-alias-bg-base, transparent); color: var(--dsw-alias-label-primary); font: inherit; font-size: 13px; line-height: 20px; text-align: left; cursor: pointer; }',
+      '.dsh-alert-trigger-cascaderTrigger:focus-visible, .dsh-alert-trigger-textarea:focus-visible { outline: 2px solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary)); outline-offset: 1px; }',
+      '.dsh-alert-trigger-cascaderTrigger:disabled { opacity: 0.5; cursor: not-allowed; }',
+      '.dsh-alert-trigger-cascaderValue, .dsh-alert-trigger-cascaderPlaceholder { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
+      '.dsh-alert-trigger-cascaderPlaceholder { color: var(--dsw-alias-label-tertiary); }',
+      '.dsh-alert-trigger-cascaderArrow { width: 14px; height: 14px; flex: none; color: var(--dsw-alias-label-tertiary); transition: transform 0.15s ease; }',
+      '.dsh-alert-trigger-cascaderTrigger[aria-expanded="true"] .dsh-alert-trigger-cascaderArrow { transform: rotate(180deg); }',
+      '.dsh-alert-trigger-cascaderPanel { position: absolute; z-index: 20; top: calc(100% + 6px); left: 0; display: flex; box-sizing: border-box; width: min(560px, 100%); max-height: 280px; padding: 6px; border: 0.5px solid var(--dsw-alias-settings-card-stroke); border-radius: var(--dsw-radius-lg); background: var(--dsw-alias-bg-layer-2, var(--dsw-alias-settings-card-fill)); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18); }',
+      '.dsh-alert-trigger-cascaderColumn { display: flex; flex-direction: column; gap: 2px; min-width: 0; max-height: 268px; overflow-y: auto; padding: 0 2px; }',
+      '.dsh-alert-trigger-cascaderColumn:first-child { flex: 0 0 48%; }',
+      '.dsh-alert-trigger-cascaderColumn:last-child { flex: 1 1 52%; border-left: 0.5px solid var(--dsw-alias-border-l4); padding-left: 6px; }',
+      '.dsh-alert-trigger-cascaderColumnTitle { padding: 4px 8px; font-size: 12px; color: var(--dsw-alias-label-tertiary); }',
+      '.dsh-alert-trigger-cascaderOption { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; box-sizing: border-box; padding: 7px 8px; border: 0; border-radius: var(--dsw-radius-sm); background: transparent; color: var(--dsw-alias-label-primary); font: inherit; font-size: 13px; line-height: 20px; text-align: left; cursor: pointer; }',
+      '.dsh-alert-trigger-cascaderOption:hover, .dsh-alert-trigger-cascaderOption.is-active { background: var(--dsw-alias-interactive-bg-hover); }',
+      '.dsh-alert-trigger-cascaderOption.is-selected { background: var(--dsw-alias-interactive-bg-hover); font-weight: 500; }',
+      '.dsh-alert-trigger-cascaderOption.is-action { color: var(--dsw-alias-state-business-primary, var(--dsw-alias-label-primary)); font-weight: 500; }',
+      '.dsh-alert-trigger-cascaderOptionLabel { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }',
+      '.dsh-alert-trigger-cascaderOptionMeta { flex: none; color: var(--dsw-alias-label-tertiary); font-size: 11px; }',
+      '.dsh-alert-trigger-cascaderCheck { flex: none; color: var(--dsw-alias-state-business-primary, var(--dsw-alias-label-secondary)); font-size: 12px; }',
+      '.dsh-alert-trigger-cascaderEmpty { padding: 7px 8px; color: var(--dsw-alias-label-tertiary); font-size: 12px; }',
       '.dsh-alert-trigger-idRow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; color: var(--dsw-alias-label-tertiary); }',
       '.dsh-alert-trigger-idRow code { flex: 1; min-width: 0; overflow-wrap: anywhere; font-family: var(--dsw-font-family-mono, ui-monospace, monospace); font-size: 12px; color: var(--dsw-alias-label-secondary); }',
       '.dsh-alert-trigger-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }',
@@ -128,8 +141,9 @@ window.__ModuleLoader__.load({
       const workspaceState = typeof props.useWorkspaces === 'function' ? props.useWorkspaces(state => state) : null
       const [targetId, setTargetId] = useState('')
       const [savedTargetId, setSavedTargetId] = useState('')
-      const [selectedWorkspaceId, setSelectedWorkspaceId] = useState('')
       const [savedTargetWorkspaceId, setSavedTargetWorkspaceId] = useState('')
+      const [panelOpen, setPanelOpen] = useState(false)
+      const [activeWorkspaceId, setActiveWorkspaceId] = useState('')
       const [loading, setLoading] = useState(true)
       const [saving, setSaving] = useState(false)
       const [creating, setCreating] = useState(false)
@@ -138,6 +152,7 @@ window.__ModuleLoader__.load({
       const [sending, setSending] = useState(false)
       const [sendStatus, setSendStatus] = useState(null)
       const [copied, setCopied] = useState(false)
+      const cascaderRef = useRef(null)
       const initialWorkspaceSynced = useRef(false)
 
       useEffect(() => {
@@ -165,6 +180,22 @@ window.__ModuleLoader__.load({
         void load()
         return () => { cancelled = true }
       }, [])
+
+      useEffect(() => {
+        if (!panelOpen) return
+        function handlePointerDown(event) {
+          if (cascaderRef.current && !cascaderRef.current.contains(event.target)) setPanelOpen(false)
+        }
+        function handleKeyDown(event) {
+          if (event.key === 'Escape') setPanelOpen(false)
+        }
+        document.addEventListener('pointerdown', handlePointerDown)
+        document.addEventListener('keydown', handleKeyDown)
+        return () => {
+          document.removeEventListener('pointerdown', handlePointerDown)
+          document.removeEventListener('keydown', handleKeyDown)
+        }
+      }, [panelOpen])
 
       const allSessions = useMemo(() => {
         if (!sessionState || !Array.isArray(sessionState.ids) || !sessionState.byId) return []
@@ -212,31 +243,26 @@ window.__ModuleLoader__.load({
         if (savedTargetId !== '') {
           const workspace = workspaces.find(row => row.sessionIds.includes(savedTargetId))
             || workspaces.find(row => row.path && row.path === sessionById.get(savedTargetId)?.cwd)
-          if (workspace) {
-            setSelectedWorkspaceId(workspace.id)
-            setSavedTargetWorkspaceId(workspace.id)
-          }
+          if (workspace) setSavedTargetWorkspaceId(workspace.id)
         }
         initialWorkspaceSynced.current = true
       }, [loading, workspaceState, workspaces, savedTargetId, sessionById])
 
-      const selectedWorkspace = workspaces.find(row => row.id === selectedWorkspaceId) || null
+      const activeWorkspace = workspaces.find(row => row.id === activeWorkspaceId) || null
       const visibleSessions = useMemo(() => {
-        if (!selectedWorkspace) return []
+        if (!activeWorkspace) return []
         const rows = []
-        for (const id of selectedWorkspace.activeSessionIds) {
+        for (const id of activeWorkspace.activeSessionIds) {
           const row = sessionById.get(id)
           if (row && !row.blank) rows.push(row)
         }
         return rows
-      }, [selectedWorkspace, sessionById])
+      }, [activeWorkspace, sessionById])
 
       async function saveTarget(nextId, workspaceId) {
         if (saving) return false
         const previousTarget = savedTargetId
-        const previousWorkspace = selectedWorkspaceId
         setTargetId(nextId)
-        setSelectedWorkspaceId(nextId === '' ? '' : workspaceId)
         setSaving(true)
         setSaveStatus(null)
         try {
@@ -257,7 +283,6 @@ window.__ModuleLoader__.load({
           return true
         } catch (error) {
           setTargetId(previousTarget)
-          setSelectedWorkspaceId(previousWorkspace)
           setSaveStatus({ kind: 'error', text: `${t('saveFailed')}: ${error?.message ?? String(error)}` })
           return false
         } finally {
@@ -265,21 +290,17 @@ window.__ModuleLoader__.load({
         }
       }
 
-      function handleWorkspaceChange(event) {
-        const next = event.target.value
-        if (saving || creating) return
-        if (next === '') {
-          void saveTarget('', '')
-          return
-        }
-        if (next === SAVED_TARGET_OPTION) return
-        setSelectedWorkspaceId(next)
-        setSaveStatus(null)
+      function openPanel() {
+        if (loading || saving || creating) return
+        const valid = id => workspaces.some(row => row.id === id)
+        if (savedTargetWorkspaceId && valid(savedTargetWorkspaceId)) setActiveWorkspaceId(savedTargetWorkspaceId)
+        else if (activeWorkspaceId && valid(activeWorkspaceId)) setActiveWorkspaceId(activeWorkspaceId)
+        else setActiveWorkspaceId(workspaces[0]?.id ?? '')
+        setPanelOpen(true)
       }
 
-      async function createNewSession() {
+      async function createNewSession(workspaceId) {
         if (loading || saving || creating) return
-        const workspaceId = selectedWorkspaceId
         if (!workspaceId) {
           setSaveStatus({ kind: 'error', text: t('workspaceRequired') })
           return
@@ -299,17 +320,6 @@ window.__ModuleLoader__.load({
         } finally {
           setCreating(false)
         }
-      }
-
-      function handleSessionChange(event) {
-        const next = event.target.value
-        if (saving || creating) return
-        if (next === NEW_SESSION_OPTION) {
-          void createNewSession()
-          return
-        }
-        if (next === '') return
-        void saveTarget(next, selectedWorkspaceId)
       }
 
       async function copyTargetId() {
@@ -348,11 +358,21 @@ window.__ModuleLoader__.load({
 
       const busy = loading || saving || creating
       const workspacesLoading = workspaceState?.phase === 'pending'
-      const targetInSelectedWorkspace = targetId !== '' && selectedWorkspaceId !== '' && savedTargetWorkspaceId === selectedWorkspaceId
       const targetRow = targetId !== '' ? sessionById.get(targetId) : null
-      const targetOptionNeeded = targetInSelectedWorkspace && !visibleSessions.some(row => row.id === targetId)
-      const sessionSelectValue = targetInSelectedWorkspace ? targetId : ''
-      const workspaceSelectValue = selectedWorkspaceId || (targetId !== '' && savedTargetWorkspaceId === '' ? SAVED_TARGET_OPTION : '')
+      const targetWorkspace = targetId !== '' ? (
+        workspaces.find(row => row.id === savedTargetWorkspaceId)
+        || workspaces.find(row => row.sessionIds.includes(targetId))
+        || workspaces.find(row => row.path && row.path === targetRow?.cwd)
+      ) : null
+      const targetSessionLabel = targetRow ? (targetRow.blank ? t('newSession') : targetRow.title) : t('savedMissing')
+      const triggerText = loading
+        ? t('loading')
+        : targetId === ''
+          ? t('targetPlaceholder')
+          : targetWorkspace
+            ? `${targetWorkspace.title} / ${targetSessionLabel}`
+            : `${t('savedMissing')} — ${shortId(targetId)}`
+      const activeTargetOptionNeeded = targetId !== '' && activeWorkspace && savedTargetWorkspaceId === activeWorkspace.id && !visibleSessions.some(row => row.id === targetId)
       const sendDisabled = busy || sending || targetId === '' || message.trim() === ''
 
       return h(React.Fragment, null,
@@ -362,49 +382,101 @@ window.__ModuleLoader__.load({
             h('h2', { className: 'dsh-alert-trigger-heading' }, t('targetTitle')),
             h('p', { className: 'dsh-alert-trigger-desc' }, t('targetDescription')),
             h('div', { className: 'dsh-alert-trigger-field' },
-              h('label', { className: 'dsh-alert-trigger-fieldLabel', htmlFor: 'dsh-alert-trigger-workspace' }, t('workspaceLabel')),
-              h('select', {
-                id: 'dsh-alert-trigger-workspace',
-                className: 'dsh-alert-trigger-select',
-                value: workspaceSelectValue,
-                disabled: busy,
-                onChange: handleWorkspaceChange,
-              },
-                h('option', { value: '' }, t('noTarget')),
-                targetId !== '' && savedTargetWorkspaceId === ''
-                  ? h('option', { key: SAVED_TARGET_OPTION, value: SAVED_TARGET_OPTION }, `${t('savedMissing')} — ${shortId(targetId)}`)
-                  : null,
-                workspaces.map(row => h('option', { key: row.id, value: row.id }, `${row.title} · ${shortId(row.id)}`)),
-              ),
-            ),
-            h('div', { className: 'dsh-alert-trigger-field' },
-              h('label', { className: 'dsh-alert-trigger-fieldLabel', htmlFor: 'dsh-alert-trigger-target' }, t('sessionLabel')),
-              h('select', {
-                id: 'dsh-alert-trigger-target',
-                className: 'dsh-alert-trigger-select',
-                value: sessionSelectValue,
-                disabled: busy || !selectedWorkspace,
-                onChange: handleSessionChange,
-              },
-                h('option', { value: '', disabled: true }, t('selectSession')),
-                targetOptionNeeded
-                  ? h('option', { key: targetId, value: targetId }, `${targetRow && !targetRow.blank ? targetRow.title : t('newSession')} · ${shortId(targetId)}`)
-                  : null,
-                visibleSessions.map(row => h('option', { key: row.id, value: row.id }, `${row.title} · ${shortId(row.id)}`)),
-                h('option', { key: NEW_SESSION_OPTION, value: NEW_SESSION_OPTION }, t('newSession')),
+              h('label', { className: 'dsh-alert-trigger-fieldLabel', htmlFor: 'dsh-alert-trigger-target' }, t('targetLabel')),
+              h('div', { className: 'dsh-alert-trigger-cascader', ref: cascaderRef },
+                h('button', {
+                  type: 'button',
+                  id: 'dsh-alert-trigger-target',
+                  className: 'dsh-alert-trigger-cascaderTrigger',
+                  disabled: busy,
+                  'aria-haspopup': 'listbox',
+                  'aria-expanded': panelOpen,
+                  onClick: () => { if (panelOpen) setPanelOpen(false); else openPanel() },
+                },
+                  h('span', { className: targetId === '' ? 'dsh-alert-trigger-cascaderPlaceholder' : 'dsh-alert-trigger-cascaderValue' }, triggerText),
+                  h('svg', { className: 'dsh-alert-trigger-cascaderArrow', viewBox: '0 0 16 16', fill: 'none', stroke: 'currentColor', strokeWidth: 1.5, strokeLinecap: 'round', strokeLinejoin: 'round', 'aria-hidden': 'true' },
+                    h('path', { d: 'M4 6l4 4 4-4' }),
+                  ),
+                ),
+                panelOpen ? h('div', { className: 'dsh-alert-trigger-cascaderPanel', role: 'listbox', 'aria-label': t('targetLabel') },
+                  h('div', { className: 'dsh-alert-trigger-cascaderColumn', role: 'group', 'aria-label': t('workspaceLabel') },
+                    h('div', { className: 'dsh-alert-trigger-cascaderColumnTitle' }, t('workspaceLabel')),
+                    h('button', {
+                      type: 'button',
+                      role: 'option',
+                      'aria-selected': targetId === '',
+                      className: `dsh-alert-trigger-cascaderOption${targetId === '' ? ' is-selected' : ''}`,
+                      onClick: () => { setPanelOpen(false); void saveTarget('', '') },
+                    },
+                      h('span', { className: 'dsh-alert-trigger-cascaderOptionLabel' }, t('noTarget')),
+                      targetId === '' ? h('span', { className: 'dsh-alert-trigger-cascaderCheck', 'aria-hidden': 'true' }, '✓') : null,
+                    ),
+                    workspaces.length === 0 && !workspacesLoading
+                      ? h('div', { className: 'dsh-alert-trigger-cascaderEmpty' }, t('noWorkspaces'))
+                      : null,
+                    workspaces.map(row => h('button', {
+                      key: row.id,
+                      type: 'button',
+                      role: 'option',
+                      'aria-selected': savedTargetWorkspaceId === row.id,
+                      className: `dsh-alert-trigger-cascaderOption${activeWorkspaceId === row.id ? ' is-active' : ''}`,
+                      onClick: () => { setActiveWorkspaceId(row.id) },
+                      onMouseEnter: () => { setActiveWorkspaceId(row.id) },
+                    },
+                      h('span', { className: 'dsh-alert-trigger-cascaderOptionLabel' }, row.title),
+                      h('span', { className: 'dsh-alert-trigger-cascaderOptionMeta' }, shortId(row.id)),
+                    )),
+                  ),
+                  h('div', { className: 'dsh-alert-trigger-cascaderColumn', role: 'group', 'aria-label': t('sessionLabel') },
+                    h('div', { className: 'dsh-alert-trigger-cascaderColumnTitle' }, t('sessionLabel')),
+                    !activeWorkspace
+                      ? h('div', { className: 'dsh-alert-trigger-cascaderEmpty' }, workspacesLoading ? t('loadingWorkspaces') : t('noWorkspaces'))
+                      : [
+                          ...visibleSessions.map(row => h('button', {
+                            key: row.id,
+                            type: 'button',
+                            role: 'option',
+                            'aria-selected': targetId === row.id,
+                            className: `dsh-alert-trigger-cascaderOption${targetId === row.id ? ' is-selected' : ''}`,
+                            onClick: () => { setPanelOpen(false); void saveTarget(row.id, activeWorkspace.id) },
+                          },
+                            h('span', { className: 'dsh-alert-trigger-cascaderOptionLabel' }, row.title),
+                            h('span', { className: 'dsh-alert-trigger-cascaderOptionMeta' }, shortId(row.id)),
+                            targetId === row.id ? h('span', { className: 'dsh-alert-trigger-cascaderCheck', 'aria-hidden': 'true' }, '✓') : null,
+                          )),
+                          activeTargetOptionNeeded ? h('button', {
+                            key: targetId,
+                            type: 'button',
+                            role: 'option',
+                            'aria-selected': true,
+                            className: 'dsh-alert-trigger-cascaderOption is-selected',
+                            onClick: () => { setPanelOpen(false) },
+                          },
+                            h('span', { className: 'dsh-alert-trigger-cascaderOptionLabel' }, targetRow && !targetRow.blank ? targetRow.title : t('newSession')),
+                            h('span', { className: 'dsh-alert-trigger-cascaderOptionMeta' }, shortId(targetId)),
+                            h('span', { className: 'dsh-alert-trigger-cascaderCheck', 'aria-hidden': 'true' }, '✓'),
+                          ) : null,
+                          visibleSessions.length === 0 && !activeTargetOptionNeeded
+                            ? h('div', { className: 'dsh-alert-trigger-cascaderEmpty' }, t('noSessionsInWorkspace'))
+                            : null,
+                          h('button', {
+                            type: 'button',
+                            role: 'option',
+                            'aria-selected': false,
+                            className: 'dsh-alert-trigger-cascaderOption is-action',
+                            onClick: () => { setPanelOpen(false); void createNewSession(activeWorkspace.id) },
+                          },
+                            h('span', { className: 'dsh-alert-trigger-cascaderOptionLabel' }, `+ ${t('newSession')}`),
+                          ),
+                        ],
+                  ),
+                ) : null,
               ),
             ),
             loading ? h('div', { className: 'dsh-alert-trigger-hint' }, t('loading')) : null,
             !loading && workspacesLoading ? h('div', { className: 'dsh-alert-trigger-hint' }, t('loadingWorkspaces')) : null,
-            !loading && !workspacesLoading && workspaces.length === 0 ? h('div', { className: 'dsh-alert-trigger-hint' }, t('noWorkspaces')) : null,
-            !loading && selectedWorkspace && visibleSessions.length === 0 && !targetInSelectedWorkspace
-              ? h('div', { className: 'dsh-alert-trigger-hint' }, t('noSessionsInWorkspace'))
-              : null,
-            !loading && targetId !== '' && savedTargetWorkspaceId === ''
+            !loading && targetId !== '' && !targetWorkspace && !workspacesLoading
               ? h('div', { className: 'dsh-alert-trigger-hint' }, t('savedWorkspaceUnavailable'))
-              : null,
-            !loading && targetId !== '' && selectedWorkspaceId !== '' && savedTargetWorkspaceId !== '' && selectedWorkspaceId !== savedTargetWorkspaceId
-              ? h('div', { className: 'dsh-alert-trigger-hint' }, t('workspacePendingHint'))
               : null,
             creating ? h('div', { className: 'dsh-alert-trigger-hint' }, t('creatingSession')) : null,
             saving ? h('div', { className: 'dsh-alert-trigger-hint' }, t('saving')) : null,
