@@ -2,7 +2,7 @@
 
 [English](README.md) | 中文
 
-一个 DSH 插件：提供回环地址上的 HTTP 端点，把一条用户消息注入指定 DSH 会话并启动一轮 agent 运行。供告警钩子等外部系统使用，无需在群聊里手动 @ 机器人即可触发排查。插件同时在设置页提供「告警触发」面板，用于选择目标会话和手动发送测试消息。
+一个 DSH 插件：提供回环地址上的 HTTP 端点，把一条用户消息注入指定 DSH 会话并启动一轮 agent 运行。供告警钩子等外部系统使用，无需在群聊里手动 @ 机器人即可触发排查。插件同时在设置页提供「告警触发」面板，用于先选工作区再选择目标会话（或新建会话）并手动发送测试消息。
 
 [![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.2%2B-4d6bfe?style=flat-square)](https://github.com/deepseek-ai/deepseek-harness)
 
@@ -34,8 +34,8 @@ dsh plugin --profile web add /path/to/dsh-alert-trigger
 
 在 DSH Web 打开 **设置 →「告警触发」**。
 
-- **转发目标会话**：下拉框列出当前 DSH 的会话（`displayTitle` 加短 id）。选中后立即保存，并显示完整会话 ID 与复制按钮；选择保存在 `$DSH_HOME/alert-trigger.json`（默认 `~/.dsh/alert-trigger.json`）。
-- 保存目标会话后，`POST /alert-trigger/prompt` 会转发到所选会话并覆盖请求里的 `sessionId`。选择「不指定」可清除目标，回退到使用请求里的 `sessionId`。
+- **转发目标会话**：先选择工作区，再选择该工作区下的会话（`displayTitle` 加短 id）。选中后立即保存，并显示完整会话 ID 与复制按钮；选择保存到 `$DSH_HOME/alert-trigger.json`（默认 `~/.dsh/alert-trigger.json`）。在会话下拉框选择「新建会话」会在所选工作区创建会话并保存为目标。
+- 保存目标会话后，`POST /alert-trigger/prompt` 会转发到所选会话并覆盖请求里的 `sessionId`。在工作区下拉框选择「不指定」可清除目标，回退到使用请求里的 `sessionId`。
 - **手动发送测试消息**：通过 `POST /alert-trigger/send` 以 `queue` 模式向当前目标会话注入一条用户消息。
 
 ## 端点
@@ -106,7 +106,7 @@ curl -X POST http://127.0.0.1:8080/alert-trigger/prompt \
 
 - 修改 `index.js` 后需要重启 DSH Web 才能加载新的 Host 代码。
 - 注入的消息以用户消息身份运行；不要用它绕过写操作的确认。
-- 设置面板列出当前 DSH profile 的会话；若已保存的目标不在当前列表中，面板仍会显示它，便于修改或清除。
+- 设置面板按工作区列出当前 DSH profile 的会话；工作区没有会话时可选择「新建会话」。若已保存的目标不在可用工作区中，面板仍会显示它，便于修改或清除。
 
 ## 开发
 

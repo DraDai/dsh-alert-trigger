@@ -2,7 +2,7 @@
 
 English | [中文](README.zh.md)
 
-A DSH plugin that exposes a loopback HTTP endpoint for injecting a user message into a DSH session and starting an agent run. External systems such as alert hooks can use it to trigger an investigation without a manual mention in chat. It also adds a Settings panel for choosing the target session and sending a test message.
+A DSH plugin that exposes a loopback HTTP endpoint for injecting a user message into a DSH session and starting an agent run. External systems such as alert hooks can use it to trigger an investigation without a manual mention in chat. It also adds a Settings panel for choosing a workspace and target session (or creating a new session) and sending a test message.
 
 [![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.2%2B-4d6bfe?style=flat-square)](https://github.com/deepseek-ai/deepseek-harness)
 
@@ -34,8 +34,8 @@ After installing or changing the plugin code, restart DSH Web (or re-apply the p
 
 Open **Settings → Alert trigger** in DSH Web.
 
-- **Target session**: a dropdown listing DSH sessions (`displayTitle` plus a short id). Selecting a session saves it immediately and shows the full session ID with a Copy button. The selection is stored in `$DSH_HOME/alert-trigger.json` (default `~/.dsh/alert-trigger.json`).
-- While a target session is saved, `POST /alert-trigger/prompt` forwards to it and overrides any `sessionId` in the request. Select **Not set** to clear the target and fall back to the request's `sessionId`.
+- **Target session**: choose a workspace first, then a session from that workspace (`displayTitle` plus a short id). Selecting a session saves it immediately and shows the full session ID with a Copy button. Choose **New session** to create a session in the selected workspace and save it as the target. The selection is stored in `$DSH_HOME/alert-trigger.json` (default `~/.dsh/alert-trigger.json`).
+- While a target session is saved, `POST /alert-trigger/prompt` forwards to it and overrides any `sessionId` in the request. Select **Not set** in the workspace selector to clear the target and fall back to the request's `sessionId`.
 - **Send a test message**: injects a user message into the saved target session in `queue` mode through `POST /alert-trigger/send`.
 
 ## Endpoint
@@ -106,7 +106,7 @@ The selected target session is stored in `$DSH_HOME/alert-trigger.json` (default
 
 - Changing `index.js` requires restarting DSH Web to load the new Host code.
 - The injected message runs as a user message; do not use it to bypass confirmation for writes.
-- The Settings panel lists sessions from the current DSH profile; if a saved target is not in the current list, the panel still shows it so it can be changed or cleared.
+- The Settings panel groups sessions by workspace from the current DSH profile; a workspace without sessions offers **New session**. If a saved target is not in an available workspace, the panel still shows it so it can be changed or cleared.
 
 ## Development
 

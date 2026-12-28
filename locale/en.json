@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Alert trigger",
-    "description": "Expose a loopback HTTP endpoint that injects a user message into a DSH session to start an agent run, and choose the target session or send a test message from Settings → Alert trigger."
+    "description": "Expose a loopback HTTP endpoint that injects a user message into a DSH session to start an agent run, and choose a workspace and target session (or create a new session) or send a test message from Settings → Alert trigger."
   }
 }
