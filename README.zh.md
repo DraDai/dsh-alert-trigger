@@ -4,6 +4,16 @@
 
 一个 DSH 插件：提供回环地址上的 HTTP 端点，把一条用户消息注入指定 DSH 会话并启动一轮 agent 运行。供告警钩子等外部系统使用，无需在群聊里手动 @ 机器人即可触发排查。
 
+[![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.1%2B-4d6bfe?style=flat-square)](https://github.com/deepseek-ai/deepseek-harness)
+
+## 兼容性
+
+| 项目 | 值 |
+|---|---|
+| DSH（`engines.dsh`） | `^0.3.0-rc.1` |
+| 已验证 DSH | `0.3.0-rc.2` |
+| Node.js | 24 |
+
 ## 安装
 
 从 GitHub 安装进 `web` profile：
@@ -74,7 +84,6 @@ curl -X POST http://127.0.0.1:8080/alert-trigger/prompt \
 
 ## 要求与限制
 
-- 需要 DSH `^0.3.0-rc.1`（在 Node.js 24 上用 `0.3.0-rc.2` 验证）。
 - 纯 Host 侧插件，没有浏览器端产物。
 - 注入的消息以用户消息身份运行；不要用它绕过写操作的确认。
 

@@ -4,6 +4,16 @@ English | [中文](README.zh.md)
 
 A DSH plugin that exposes a loopback HTTP endpoint for injecting a user message into a DSH session and starting an agent run. External systems such as alert hooks can use it to trigger an investigation without a manual mention in chat.
 
+[![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.1%2B-4d6bfe?style=flat-square)](https://github.com/deepseek-ai/deepseek-harness)
+
+## Compatibility
+
+| Item | Value |
+|---|---|
+| DSH (`engines.dsh`) | `^0.3.0-rc.1` |
+| Verified DSH | `0.3.0-rc.2` |
+| Node.js | 24 |
+
 ## Installation
 
 Install into the `web` profile from GitHub:
@@ -74,7 +84,6 @@ The plugin's `cordis.patch.yml` row accepts:
 
 ## Requirements and limitations
 
-- DSH `^0.3.0-rc.1` (verified with `0.3.0-rc.2` on Node.js 24).
 - Host-only plugin: it has no browser bundle.
 - The injected message runs as a user message; do not use it to bypass confirmation for writes.
 
