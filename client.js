@@ -13,7 +13,6 @@ window.__ModuleLoader__.load({
       zh: {
         navLabel: '告警触发',
         targetTitle: '转发目标会话',
-        targetDescription: '通过两级选择器先选择工作区，再选择会话；也可直接新建会话。设置后，外部发送到 /alert-trigger/prompt 的告警会转发到所选会话，并覆盖请求里的 sessionId；未选择目标时仍使用请求里的 sessionId。',
         targetLabel: '目标会话',
         targetPlaceholder: '选择工作区和会话',
         workspaceLabel: '工作区',
@@ -21,7 +20,6 @@ window.__ModuleLoader__.load({
         noTarget: '不指定（使用请求里的 sessionId）',
         newSession: '新建会话',
         savedMissing: '已保存的目标（不在当前列表）',
-        noSessionsInWorkspace: '该工作区暂无会话，可选择「新建会话」。',
         noWorkspaces: '暂无可用工作区',
         savedWorkspaceUnavailable: '已保存的目标会话不在可用工作区中，请重新选择工作区或清除目标。',
         loading: '加载中…',
@@ -37,9 +35,7 @@ window.__ModuleLoader__.load({
         currentTarget: '当前目标会话 ID',
         copy: '复制',
         copied: '已复制',
-        noTargetHint: '尚未选择目标会话，外部请求需要自带 sessionId。',
         sendTitle: '手动发送测试消息',
-        sendDescription: '向当前目标会话注入一条用户消息（queue 模式），用于测试告警触发链路。',
         messageLabel: '消息内容',
         messagePlaceholder: '输入要注入会话的消息…',
         send: '发送',
@@ -50,7 +46,6 @@ window.__ModuleLoader__.load({
       en: {
         navLabel: 'Alert trigger',
         targetTitle: 'Forwarding target session',
-        targetDescription: 'Use the two-level picker to choose a workspace first, then a session, or create a new session. When set, alerts posted to /alert-trigger/prompt are forwarded to the selected session, overriding any sessionId in the request. Clear the selection to use the request sessionId again.',
         targetLabel: 'Target session',
         targetPlaceholder: 'Choose a workspace and session',
         workspaceLabel: 'Workspace',
@@ -58,7 +53,6 @@ window.__ModuleLoader__.load({
         noTarget: 'Not set (use sessionId from the request)',
         newSession: 'New session',
         savedMissing: 'Saved target (not in the current list)',
-        noSessionsInWorkspace: 'This workspace has no sessions yet. Choose "New session".',
         noWorkspaces: 'No workspaces available',
         savedWorkspaceUnavailable: 'The saved target session is not in an available workspace. Choose a workspace again or clear the target.',
         loading: 'Loading…',
@@ -74,9 +68,7 @@ window.__ModuleLoader__.load({
         currentTarget: 'Current target session ID',
         copy: 'Copy',
         copied: 'Copied',
-        noTargetHint: 'No target session selected; external requests must provide sessionId.',
         sendTitle: 'Send a test message',
-        sendDescription: 'Inject a user message into the current target session (queue mode) to test the alert trigger path.',
         messageLabel: 'Message',
         messagePlaceholder: 'Enter a message to inject into the session…',
         send: 'Send',
@@ -90,7 +82,6 @@ window.__ModuleLoader__.load({
       '.dsh-alert-trigger-settings { display: flex; flex-direction: column; gap: 16px; padding: 8px 0; font-size: 13px; line-height: 22px; color: var(--dsw-alias-label-primary); }',
       '.dsh-alert-trigger-card { display: flex; flex-direction: column; gap: 10px; padding: 12px 16px; border: 0.5px solid var(--dsw-alias-settings-card-stroke); border-radius: var(--dsw-radius-xl); background: var(--dsw-alias-settings-card-fill); }',
       '.dsh-alert-trigger-heading { margin: 0; font-size: 14px; line-height: 22px; font-weight: 500; }',
-      '.dsh-alert-trigger-desc { margin: 0; color: var(--dsw-alias-label-tertiary); }',
       '.dsh-alert-trigger-field { display: flex; flex-direction: column; gap: 6px; }',
       '.dsh-alert-trigger-fieldLabel { font-size: 13px; color: var(--dsw-alias-label-secondary); }',
       '.dsh-alert-trigger-textarea { box-sizing: border-box; width: 100%; color: var(--dsw-alias-label-primary); font: inherit; font-size: 13px; line-height: 20px; border: 0.5px solid var(--dsw-alias-border-l3); border-radius: var(--dsw-radius-md); background: var(--dsw-alias-bg-base, transparent); padding: 7px 10px; resize: vertical; min-height: 88px; }',
@@ -380,7 +371,6 @@ window.__ModuleLoader__.load({
         h('div', { className: 'dsh-alert-trigger-settings' },
           h('section', { className: 'dsh-alert-trigger-card' },
             h('h2', { className: 'dsh-alert-trigger-heading' }, t('targetTitle')),
-            h('p', { className: 'dsh-alert-trigger-desc' }, t('targetDescription')),
             h('div', { className: 'dsh-alert-trigger-field' },
               h('label', { className: 'dsh-alert-trigger-fieldLabel', htmlFor: 'dsh-alert-trigger-target' }, t('targetLabel')),
               h('div', { className: 'dsh-alert-trigger-cascader', ref: cascaderRef },
@@ -456,9 +446,6 @@ window.__ModuleLoader__.load({
                             h('span', { className: 'dsh-alert-trigger-cascaderOptionMeta' }, shortId(targetId)),
                             h('span', { className: 'dsh-alert-trigger-cascaderCheck', 'aria-hidden': 'true' }, '✓'),
                           ) : null,
-                          visibleSessions.length === 0 && !activeTargetOptionNeeded
-                            ? h('div', { className: 'dsh-alert-trigger-cascaderEmpty' }, t('noSessionsInWorkspace'))
-                            : null,
                           h('button', {
                             type: 'button',
                             role: 'option',
@@ -488,13 +475,9 @@ window.__ModuleLoader__.load({
                   h('button', { type: 'button', className: 'dsh-alert-trigger-secondary', onClick: () => { void copyTargetId() } }, copied ? t('copied') : t('copy')),
                 )
               : null,
-            !loading && targetId === ''
-              ? h('div', { className: 'dsh-alert-trigger-hint' }, t('noTargetHint'))
-              : null,
           ),
           h('section', { className: 'dsh-alert-trigger-card' },
             h('h2', { className: 'dsh-alert-trigger-heading' }, t('sendTitle')),
-            h('p', { className: 'dsh-alert-trigger-desc' }, t('sendDescription')),
             h('label', { className: 'dsh-alert-trigger-fieldLabel', htmlFor: 'dsh-alert-trigger-message' }, t('messageLabel')),
             h('textarea', {
               id: 'dsh-alert-trigger-message',
