@@ -1,6 +1,6 @@
 {
   "name": "@dradai/dsh-alert-trigger",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "type": "module",
   "description": "Expose a loopback HTTP endpoint that injects a user message into a DSH session, with a settings panel to choose the target session and send a test message.",
   "license": "MIT",
