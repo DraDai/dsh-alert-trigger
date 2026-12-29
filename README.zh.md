@@ -4,14 +4,14 @@
 
 一个 DSH 插件：提供回环地址上的 HTTP 端点，把一条用户消息注入指定 DSH 会话并启动一轮 agent 运行。供告警钩子等外部系统使用，无需在群聊里手动 @ 机器人即可触发排查。插件同时在设置页提供「告警触发」面板，用于先选工作区再选择目标会话（或新建会话）并手动发送测试消息。
 
-[![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.2%20%7C%200.4.0--rc.1-4d6bfe?style=flat-square)](https://github.com/deepseek-ai/deepseek-harness)
+[![DSH](https://img.shields.io/badge/DSH-0.3.0--rc.2%20%7C%200.4.0--rc.1%20%7C%200.4.1--alpha.1-4d6bfe?style=flat-square)](https://github.com/deepseek-ai/deepseek-harness)
 
 ## 兼容性
 
 | 项目 | 值 |
 |---|---|
-| DSH（`engines.dsh`） | `^0.3.0-rc.2 \|\| ^0.4.0-rc.1` |
-| 已验证 DSH | `0.3.0-rc.2`、`0.3.0-rc.5`、`0.4.0-rc.1` |
+| DSH（`engines.dsh`） | `^0.3.0-rc.2 \|\| ^0.4.0-rc.1 \|\| ^0.4.1-alpha.1` |
+| 已验证 DSH | `0.3.0-rc.2`、`0.3.0-rc.5`、`0.4.0-rc.1`、`0.4.0-rc.2`、`0.4.1-alpha.1` |
 | Node.js | 24 |
 
 ## 安装
